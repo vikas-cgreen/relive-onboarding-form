@@ -1,0 +1,47 @@
+-- Run once in the existing Relive database before deploying the new form.
+-- Does not remove or decrypt earlier records. Existing access policies are preserved.
+begin;
+alter table public.relive_submissions alter column owner_id drop not null;
+grant select,insert on public.relive_submissions to service_role;
+alter table public.relive_submissions add column if not exists "checklist_date" date;
+alter table public.relive_submissions add column if not exists "name" text;
+alter table public.relive_submissions add column if not exists "upline_users" text;
+alter table public.relive_submissions add column if not exists "firm_name" text;
+alter table public.relive_submissions add column if not exists "mobile_number" text;
+alter table public.relive_submissions add column if not exists "whatsapp_number" text;
+alter table public.relive_submissions add column if not exists "email_id" text;
+alter table public.relive_submissions add column if not exists "state" text;
+alter table public.relive_submissions add column if not exists "district" text;
+alter table public.relive_submissions add column if not exists "taluka" text;
+alter table public.relive_submissions add column if not exists "city" text;
+alter table public.relive_submissions add column if not exists "pincode" text;
+alter table public.relive_submissions add column if not exists "full_address" text;
+alter table public.relive_submissions add column if not exists "shop_address" text;
+alter table public.relive_submissions add column if not exists "shop_selfie" text;
+alter table public.relive_submissions add column if not exists "latitude" text;
+alter table public.relive_submissions add column if not exists "longitude" text;
+alter table public.relive_submissions add column if not exists "aadhaar_number" text;
+alter table public.relive_submissions add column if not exists "aadhaar_front" text;
+alter table public.relive_submissions add column if not exists "aadhaar_back" text;
+alter table public.relive_submissions add column if not exists "pan_number" text;
+alter table public.relive_submissions add column if not exists "pan_front" text;
+alter table public.relive_submissions add column if not exists "pan_back" text;
+alter table public.relive_submissions add column if not exists "other_document_details" text;
+alter table public.relive_submissions add column if not exists "other_document_1" text;
+alter table public.relive_submissions add column if not exists "other_document_2" text;
+alter table public.relive_submissions add column if not exists "bank_type" text;
+alter table public.relive_submissions add column if not exists "bank_name" text;
+alter table public.relive_submissions add column if not exists "account_number" text;
+alter table public.relive_submissions add column if not exists "bank_branch_state" text;
+alter table public.relive_submissions add column if not exists "bank_branch" text;
+alter table public.relive_submissions add column if not exists "ifsc_code" text;
+alter table public.relive_submissions add column if not exists "gps_accuracy_m" text;
+alter table public.relive_submissions add column if not exists "gps_captured_at" text;
+alter table public.relive_submissions add column if not exists "consent_confirmed" boolean;
+alter table public.relive_submissions add column if not exists "saved_at" timestamptz;
+alter table public.relive_submissions add column if not exists "submitted_agent_code" text;
+alter table public.relive_submissions add column if not exists "agent_name" text;
+notify pgrst, 'reload schema';
+commit;
+select count(*) as checklist_columns_expected_38 from information_schema.columns
+where table_schema='public' and table_name='relive_submissions' and column_name in ('checklist_date','name','upline_users','firm_name','mobile_number','whatsapp_number','email_id','state','district','taluka','city','pincode','full_address','shop_address','shop_selfie','latitude','longitude','aadhaar_number','aadhaar_front','aadhaar_back','pan_number','pan_front','pan_back','other_document_details','other_document_1','other_document_2','bank_type','bank_name','account_number','bank_branch_state','bank_branch','ifsc_code','gps_accuracy_m','gps_captured_at','consent_confirmed','saved_at','submitted_agent_code','agent_name');
