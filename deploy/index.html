@@ -3610,9 +3610,22 @@ async function cloudList() { cloudRequire(true); const all = []; let after = '';
 } return all; }
 function cloudPath(owner, id, key, part) { return (owner || 'public') + '/' + id + '/' + key + '/' + part + '.bin'; }
 function cloudObject(path) { return '/storage/v1/object/' + cloudBucket + '/' + path; }
-async function cloudGetPart(path) { const res = await cloudRequest('/storage/v1/object/authenticated/' + cloudBucket + '/' + path); if (!res.ok)
-    throw Error('Encrypted photo could not be downloaded (' + res.status + ').'); return new Uint8Array(await res.arrayBuffer()); }
-async function cloudUploadPart(path, bytes) { const res = await cloudRequest(cloudObject(path), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-upsert': 'false' }, body: bytes }); if (res.ok)
+async function cloudGetPart(path) {
+    if (cloudProfile?.role === 'admin') {
+        const match = /^(?:public|[a-f0-9-]{36})\/([a-f0-9]{32})\/(shop|aadhaarFront|aadhaarBack|panFront|panBack|other1|other2)\/([0-5])\.bin$/.exec(path);
+        if (!match) throw Error('Invalid encrypted photo path.');
+        const token = await cloudToken();
+        const response = await fetch('/api/photo?id=' + encodeURIComponent(match[1]) + '&key=' + encodeURIComponent(match[2]) + '&part=' + match[3], { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', credentials: 'same-origin', referrerPolicy: 'no-referrer' });
+        if (!response.ok) {
+            const detail = await response.json().catch(() => null);
+            throw Error(detail?.message || ('Encrypted photo could not be downloaded (' + response.status + ').'));
+        }
+        return new Uint8Array(await response.arrayBuffer());
+    }
+    const response = await cloudRequest('/storage/v1/object/authenticated/' + cloudBucket + '/' + path);
+    if (!response.ok) throw Error('Encrypted photo could not be downloaded (' + response.status + ').');
+    return new Uint8Array(await response.arrayBuffer());
+}async function cloudUploadPart(path, bytes) { const res = await cloudRequest(cloudObject(path), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-upsert': 'false' }, body: bytes }); if (res.ok)
     return; if (res.status === 400 || res.status === 409) {
     let found;
     try {
