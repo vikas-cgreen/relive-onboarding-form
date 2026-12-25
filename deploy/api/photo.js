@@ -26,8 +26,10 @@ module.exports = async (req, res) => {
     const user = await userResponse.json();
     if (!user?.id) return fail(401, 'Administrator session is invalid.');
     const profileUrl = root + '/rest/v1/relive_users?select=role&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1';
-    const profileResponse = await call(profileUrl);
-    if (!profileResponse.ok) return fail(502, 'Could not verify administrator access.');
+    // Match the app's existing cloudLoadProfile check: the signed-in user's token
+    // can read its own profile, while the service key is reserved for record/storage access.
+    const profileResponse = await call(profileUrl, { headers: { Authorization: 'Bearer ' + token } }, publishableKey);
+    if (!profileResponse.ok) return fail(502, 'Could not verify administrator access (' + profileResponse.status + ').');
     const profiles = await profileResponse.json();
     if (!Array.isArray(profiles) || profiles.length !== 1 || profiles[0].role !== 'admin') return fail(403, 'Administrator access is required.');
     const recordUrl = root + '/rest/v1/relive_submissions?select=id,vault,owner_id,attachments&id=eq.' + encodeURIComponent(id) + '&limit=1';
