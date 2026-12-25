@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
     const owner = record.owner_id || 'public';
     if (owner !== 'public' && !/^[a-f0-9-]{36}$/.test(owner)) return fail(502, 'Saved photo owner path is invalid.');
     const objectPath = owner + '/' + id + '/' + key + '/' + part + '.bin';
-    const storageResponse = await call(root + '/storage/v1/object/' + bucket + '/' + objectPath);
+    const storageResponse = await call(root + '/storage/v1/object/authenticated/' + bucket + '/' + objectPath);
     if (!storageResponse.ok) {
       const body = await storageResponse.json().catch(() => null);
       const info = body?.message || body?.error || 'Supabase Storage could not return the encrypted chunk.';
