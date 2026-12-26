@@ -51,8 +51,8 @@ module.exports=async(req,res)=>{
  const row={id,vault:'7753d641f0deeb027bf0253a4ebd8b31',owner_id:null,agent_code:null,wrapped_key:b.wrapped_key,record_iv:b.record_iv,record_cipher:b.record_cipher,attachments};
  if(!b.columns||typeof b.columns!=='object'||b.columns.consent_confirmed!==true)return fail();
  const code=b.columns.submitted_agent_code;
- if(!directory.has(code)||directory.get(code)!==b.columns.agent_name)return fail(422,'Employee code or name changed. Retry Employee Lookup.');
- row.agent_code=code;
+ if(code!==null&&code!==undefined&&(!directory.has(code)||directory.get(code)!==b.columns.agent_name))return fail(422,'Employee code or name changed. Retry Employee Lookup.');
+ row.agent_code=code||null;
  const files=Object.entries(photoColumns);
  for(const k of columnNames){
   const file=files.find(([,name])=>name===k);
