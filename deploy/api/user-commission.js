@@ -18,7 +18,7 @@ module.exports=async(req,res)=>{
   if(!Array.isArray(profiles)||profiles[0]?.role!=='admin')return fail(403,'Administrator access is required.');
   if(req.method==='POST'){
    const rows=req.body?.rows;
-   if(!Array.isArray(rows)||rows.length>20000||rows.some(row=>!Array.isArray(row)||row.length!==14||row.some(v=>v!==null&&typeof v!=='string'&&typeof v!=='number')))return fail(400,'Invalid commission rows.');
+   if(!Array.isArray(rows)||rows.length>20000||rows.some(row=>!Array.isArray(row)||row.length!==16||row.some(v=>v!==null&&typeof v!=='string'&&typeof v!=='number')))return fail(400,'Invalid commission rows.');
    const batch=crypto.randomUUID(),records=rows.map((row,index)=>({batch_id:batch,row_number:index+1,row_data:row.map(v=>v==null?'':String(v)),imported_by:user.id}));
    for(let i=0;i<records.length;i+=500){const saved=await call(root+'/rest/v1/relive_user_commission_imports',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(records.slice(i,i+500))});if(!saved.ok)return fail(502,'Supabase could not save the commission import. Run the commission import SQL setup and retry.');}
    return res.status(200).json({ok:true,batch_id:batch,count:records.length});
